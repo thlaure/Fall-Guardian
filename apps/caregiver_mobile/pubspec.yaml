@@ -40,20 +40,20 @@ dependencies:
   firebase_messaging: ^16.4.1
 
   # Backend API calls (same version as flutter_app)
-  http: ^1.2.1
+  http: ^1.7.0
 
   # Secure local storage for device credentials
   flutter_secure_storage: ^9.2.2
 
   # Durable handoff for fall alerts received while the Flutter UI is not alive
-  shared_preferences: ^2.5.5
+  shared_preferences: ^2.5.6
 
   # Opens maps directions and the phone dialer from the emergency screen
   url_launcher: ^6.3.2
 
   # Material widgets and localizations; replaces package:flutter/material.dart
   # (deprecated since Flutter 3.47) and the flutter_localizations delegates.
-  material_ui: ^1.11.1
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:
