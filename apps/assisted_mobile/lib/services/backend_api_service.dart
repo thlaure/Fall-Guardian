@@ -247,11 +247,31 @@ class BackendApiService implements AlertBackendGateway {
 
       final remaining = deadline.difference(serverNow) - roundTrip;
       return FallAlertReceipt(
+        alertId: payload['id'] is String ? payload['id'] as String : null,
         remainingGrace: remaining.isNegative ? Duration.zero : remaining,
       );
     } on FormatException {
       return null;
     }
+  }
+
+  Future<String?> fetchAlertStatus(String alertId) async {
+    final token = await _store.read(_deviceTokenKey);
+    if (token == null || token.isEmpty) return null;
+    final response = await _send(
+      _client.get(
+        Uri.parse(
+          '$_baseUrl/api/v1/fall-alerts/${Uri.encodeComponent(alertId)}',
+        ),
+        headers: _jsonHeaders(token: token),
+      ),
+      'Alert status request timed out',
+    );
+    await _throwIfCredentialsRejected(response);
+    if (!_isSuccess(response.statusCode)) return null;
+    final body = jsonDecode(response.body);
+    if (body is! Map || body['id'] != alertId) return null;
+    return body['status'] as String?;
   }
 
   Future<http.Response> _submitFallAlert({

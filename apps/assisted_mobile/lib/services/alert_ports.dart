@@ -31,9 +31,10 @@ abstract class AlertNotificationGateway {
 /// anchors it on its monotonic clock, so phone/watch clock skew cannot move
 /// the displayed deadline.
 class FallAlertReceipt {
-  const FallAlertReceipt({required this.remainingGrace});
+  const FallAlertReceipt({required this.remainingGrace, this.alertId});
 
   final Duration remainingGrace;
+  final String? alertId;
 }
 
 abstract class AlertBackendGateway {
