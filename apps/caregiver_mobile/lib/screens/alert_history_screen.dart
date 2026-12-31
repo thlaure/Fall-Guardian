@@ -20,15 +20,26 @@ class _AlertHistoryScreenState extends State<AlertHistoryScreen> {
   List<Map<String, dynamic>> _alerts = [];
   bool _loading = true;
   String? _error;
+  bool _wasCurrent = false;
+  int _loadVersion = 0;
 
   @override
   void initState() {
     super.initState();
     _backend = widget.backend ?? CaregiverBackendService();
-    _load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // An alert can cover history while the caregiver acknowledges it.
+    final current = ModalRoute.isCurrentOf(context) ?? true;
+    if (current && !_wasCurrent) _load();
+    _wasCurrent = current;
   }
 
   Future<void> _load() async {
+    final version = ++_loadVersion;
     setState(() {
       _loading = true;
       _error = null;
@@ -37,7 +48,7 @@ class _AlertHistoryScreenState extends State<AlertHistoryScreen> {
     try {
       final alerts = await _backend.getCaregiverAlerts();
       alerts.sort(_newestFirst);
-      if (mounted) {
+      if (mounted && version == _loadVersion) {
         setState(() {
           _alerts = alerts;
           _loading = false;
@@ -46,7 +57,7 @@ class _AlertHistoryScreenState extends State<AlertHistoryScreen> {
       }
     } catch (e) {
       developer.log('Alert history load error: $e', name: 'AlertHistoryScreen');
-      if (mounted) {
+      if (mounted && version == _loadVersion) {
         setState(() {
           _error = e.toString();
           _loading = false;

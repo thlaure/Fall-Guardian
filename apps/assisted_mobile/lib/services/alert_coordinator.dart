@@ -124,6 +124,7 @@ class AlertCoordinator {
   // dispatch the caregiver push itself, so this phone no longer needs to
   // stay alive for the rest of the countdown.
   bool _registeredWithBackend = false;
+  String? _serverAlertId;
 
   // Best-effort GPS fix attached to the backend alert once it resolves.
   // Reused for the local FallEvent record too, purely for display purposes.
@@ -158,6 +159,7 @@ class AlertCoordinator {
     _activeAliases.clear();
     _addAlias(incidentId);
     _registeredWithBackend = false;
+    _serverAlertId = null;
     _repairRequired = false;
     _lastKnownPosition = null;
     _transition(timestamp, AlertPhase.countdown);
@@ -270,6 +272,7 @@ class AlertCoordinator {
 
     if (!_isCurrentAlert(timestamp)) return;
     _registeredWithBackend = true;
+    _serverAlertId = receipt?.alertId;
     _applyReceipt(timestamp, receipt);
     _reopenCountdownIfServerWindowOpen(timestamp, receipt);
     unawaited(_attachLocationWhenAvailable(timestamp, clientAlertId));
@@ -590,6 +593,7 @@ class AlertCoordinator {
             timestamp,
             isUtc: true,
           ),
+          serverAlertId: _serverAlertId,
           status: FallEventStatus.alertSent,
           latitude: _lastKnownPosition?.latitude,
           longitude: _lastKnownPosition?.longitude,
@@ -621,6 +625,7 @@ class AlertCoordinator {
     _activeClientAlertId = null;
     _activeAliases.clear();
     _registeredWithBackend = false;
+    _serverAlertId = null;
     _repairRequired = false;
     _lastKnownPosition = null;
     _currentState = null;
@@ -673,12 +678,14 @@ class AlertCoordinator {
 
     if (!_isCurrentAlert(timestamp)) return null;
     _registeredWithBackend = true;
+    _serverAlertId = receipt?.alertId;
     _repairRequired = false;
 
     return _AlertOutcome(
       event: FallEvent(
         id: _idGenerator.newId(),
         timestamp: DateTime.fromMillisecondsSinceEpoch(timestamp, isUtc: true),
+        serverAlertId: _serverAlertId,
         status: FallEventStatus.alertSent,
         latitude: position?.latitude,
         longitude: position?.longitude,

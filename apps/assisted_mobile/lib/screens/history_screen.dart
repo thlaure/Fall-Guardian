@@ -3,10 +3,13 @@ import 'package:intl/intl.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/fall_event.dart';
+import '../services/backend_api_service.dart';
 import '../repositories/fall_events_repository.dart';
 
 class HistoryScreen extends StatefulWidget {
-  const HistoryScreen({super.key});
+  const HistoryScreen({super.key, required this.backend});
+
+  final BackendApiService backend;
 
   @override
   State<HistoryScreen> createState() => _HistoryScreenState();
@@ -14,8 +17,27 @@ class HistoryScreen extends StatefulWidget {
 
 class _HistoryScreenState extends State<HistoryScreen> {
   final _repo = FallEventsRepository();
+  final _statuses = <String, Future<String?>>{};
+
   List<FallEvent> _events = [];
   bool _loading = true;
+
+  Widget _eventTile(FallEvent event, AppLocalizations l10n) {
+    final id = event.serverAlertId;
+    if (id == null || event.status != FallEventStatus.alertSent) {
+      return _EventTile(event: event, l10n: l10n);
+    }
+    // Only query visible rows. An offline or older record stays unconfirmed.
+    return FutureBuilder<String?>(
+      key: ValueKey(id),
+      future: _statuses.putIfAbsent(
+        id,
+        () => widget.backend.fetchAlertStatus(id),
+      ),
+      builder: (_, snapshot) =>
+          _EventTile(event: event, l10n: l10n, serverStatus: snapshot.data),
+    );
+  }
 
   @override
   void initState() {
@@ -26,17 +48,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Future<void> _load() async {
     try {
       final events = await _repo.getAll();
+      if (!mounted) return;
       setState(() {
         _events = events;
         _loading = false;
       });
     } catch (_) {
+      if (!mounted) return;
       setState(() => _loading = false);
-      if (mounted) {
-        final l10n = AppLocalizations.of(context);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.historyLoadFailed)));
-      }
+      final l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.historyLoadFailed)));
     }
   }
 
@@ -107,7 +129,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           : ListView.builder(
               padding: const EdgeInsets.all(16),
               itemCount: _events.length,
-              itemBuilder: (_, i) => _EventTile(event: _events[i], l10n: l10n),
+              itemBuilder: (_, i) => _eventTile(_events[i], l10n),
             ),
     );
   }
@@ -116,18 +138,30 @@ class _HistoryScreenState extends State<HistoryScreen> {
 class _EventTile extends StatelessWidget {
   final FallEvent event;
   final AppLocalizations l10n;
-  const _EventTile({required this.event, required this.l10n});
+  final String? serverStatus;
+  const _EventTile({
+    required this.event,
+    required this.l10n,
+    this.serverStatus,
+  });
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final fmt = DateFormat('MMM d, yyyy — h:mm a');
     final (icon, color, label) = switch (event.status) {
-      FallEventStatus.alertSent => (
-        Icons.send,
-        Colors.redAccent,
-        l10n.statusAlertSent,
-      ),
+      FallEventStatus.alertSent => switch (serverStatus) {
+        'acknowledged' => (Icons.done_all, Colors.green, l10n.statusHandled),
+        'sent' => (Icons.send, Colors.redAccent, l10n.statusAlertSent),
+        'partially_sent' => (Icons.send, Colors.orange, l10n.statusPartial),
+        'failed' => (
+          Icons.error_outline,
+          Colors.deepOrange,
+          l10n.statusAlertFailed,
+        ),
+        'cancelled' => (Icons.cancel, Colors.green, l10n.statusCancelled),
+        _ => (Icons.schedule, Colors.orange, l10n.statusUnconfirmed),
+      },
       FallEventStatus.alertFailed => (
         Icons.error_outline,
         Colors.deepOrange,
@@ -166,8 +200,7 @@ class _EventTile extends StatelessWidget {
                 Expanded(
                   child: Text(
                     label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+
                     style: TextStyle(color: color, fontWeight: FontWeight.bold),
                   ),
                 ),

@@ -160,7 +160,7 @@ void main() {
   });
 
   testWidgets(
-    'past the deadline the screen says caregivers are being notified and '
+    'past the deadline the screen shows the deadline has passed and '
     'never shows negative time',
     (tester) async {
       final clock = _Clock(DateTime(2026, 7, 24, 12));
@@ -186,7 +186,7 @@ void main() {
       expect(find.textContaining('-'), findsNothing);
       expect(
         find.text(
-          'Cancellation window closed — caregivers are being notified.',
+          'Cancellation window closed.',
         ),
         findsOneWidget,
       );

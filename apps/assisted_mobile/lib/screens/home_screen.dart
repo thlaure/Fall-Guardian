@@ -150,7 +150,9 @@ class _HomeScreenState extends State<HomeScreen> {
               label: l10n.homeHistoryTitle,
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute<void>(builder: (_) => const HistoryScreen()),
+                MaterialPageRoute<void>(
+                  builder: (_) => HistoryScreen(backend: _backendApi),
+                ),
               ),
             ),
             const SizedBox(height: 24),

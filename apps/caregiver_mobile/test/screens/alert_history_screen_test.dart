@@ -5,6 +5,26 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('reloads history when the active alert closes', (tester) async {
+    final backend = _StatusBackendService();
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [AppLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AlertHistoryScreen(backend: backend),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Handled by you'), findsOneWidget);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    navigator.push<void>(MaterialPageRoute(builder: (_) => const Scaffold()));
+    await tester.pumpAndSettle();
+    backend.handled = true;
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('Handled by you'), findsNWidgets(2));
+  });
+
   testWidgets('successful retry clears an earlier history load error', (
     tester,
   ) async {
@@ -79,6 +99,8 @@ class _RetryBackendService extends CaregiverBackendService {
 }
 
 class _StatusBackendService extends CaregiverBackendService {
+  bool handled = false;
+
   @override
   Future<List<Map<String, dynamic>>> getCaregiverAlerts() async => [
     {
@@ -87,7 +109,7 @@ class _StatusBackendService extends CaregiverBackendService {
       'protectedDevicePlatform': 'ios',
       'fallDetectedAt': 'not a date',
       'status': 'sent',
-      'acknowledged': false,
+      'acknowledged': handled,
     },
     {
       'id': 'handled',

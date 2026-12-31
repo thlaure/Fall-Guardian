@@ -98,7 +98,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Échec de l’envoi de l’alerte. Contactez vos aidants manuellement maintenant.';
   @override
   String get alertSubmitted =>
-      'Alerte envoyée. Les aidants liés peuvent la voir et l’acquitter.';
+      'Alerte enregistrée. Envoi aux aidants non confirmé.';
   @override
   String get confirmingCancellation => 'Confirmation de l’annulation…';
   @override
@@ -112,7 +112,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'à Fall Guardian. Réassociez-le depuis l’écran d’accueil.';
   @override
   String get caregiversBeingNotified =>
-      'Délai d’annulation écoulé — les aidants sont en cours de notification.';
+      'Délai d’annulation écoulé.';
 
   // ── History ──────────────────────────────────────────────────────────────
   @override
@@ -129,6 +129,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get historyLoadFailed =>
       'Impossible de charger l’historique des chutes.';
+  @override
+  String get statusUnconfirmed => 'Envoi non confirmé';
+  @override
+  String get statusPartial => 'Envoi partiel aux aidants';
+  @override
+  String get statusHandled => 'Alerte prise en charge';
   @override
   String get statusAlertSent => 'Alerte envoyée aux aidants';
   @override
