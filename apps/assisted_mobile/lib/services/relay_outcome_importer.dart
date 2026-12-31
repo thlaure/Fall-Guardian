@@ -115,7 +115,10 @@ class RelayOutcomeImporter {
     FallEventStatus incoming,
     FallEventStatus? existing,
   ) {
-    if (existing == null || existing == incoming) return true;
+    if (existing == null) return true;
+    // A replay contains only a timestamp and status. Preserve the server
+    // alert ID and location already recorded by Flutter.
+    if (existing == incoming) return false;
     return switch (incoming) {
       // A confirmed cancellation is definitive.
       FallEventStatus.cancelled => true,
