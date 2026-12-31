@@ -331,9 +331,7 @@ class FallAlert
 
     public function markDeliveryReceived(DateTimeImmutable $receivedAt): void
     {
-        if (null === $this->firstDeliveryReceiptAt) {
-            $this->firstDeliveryReceiptAt = $receivedAt;
-        }
+        $this->firstDeliveryReceiptAt ??= $receivedAt;
     }
 
     public function getLocale(): string

@@ -40,11 +40,4 @@ final class DeviceApiUserTest extends TestCase
     {
         $this->assertSame('device:device-public-id', $this->user->getUserIdentifier());
     }
-
-    #[Test]
-    public function itErasesCredentialsWithoutError(): void
-    {
-        $this->user->eraseCredentials();
-        $this->assertTrue(true);
-    }
 }

@@ -17,6 +17,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use InvalidArgumentException;
+use SortDirection;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -132,7 +133,7 @@ final class DoctrineFallAlertRepository extends ServiceEntityRepository implemen
             ->setParameter('maxAttempts', FallAlert::MAX_DISPATCH_ATTEMPTS)
             ->setParameter('now', $now, Types::DATETIME_IMMUTABLE)
             ->setParameter('staleBefore', $staleBefore, Types::DATETIME_IMMUTABLE)
-            ->orderBy('alert.cancelDeadlineAt', 'ASC')
+            ->orderBy('alert.cancelDeadlineAt', SortDirection::Ascending)
             ->setMaxResults($limit)
             ->getQuery()
             ->getArrayResult();
@@ -196,7 +197,7 @@ final class DoctrineFallAlertRepository extends ServiceEntityRepository implemen
             ->setParameter('windowStart', $now->modify(sprintf('-%d seconds', FallAlert::REMINDER_WINDOW_SECONDS)), Types::DATETIME_IMMUTABLE)
             ->setParameter('maxReminders', $maxReminders)
             ->setParameter('lastReminderBefore', $lastReminderBefore, Types::DATETIME_IMMUTABLE)
-            ->orderBy('alert.acknowledgementDeadlineAt', 'ASC')
+            ->orderBy('alert.acknowledgementDeadlineAt', SortDirection::Ascending)
             ->setMaxResults($limit)
             ->getQuery()
             ->getArrayResult();
@@ -256,7 +257,7 @@ final class DoctrineFallAlertRepository extends ServiceEntityRepository implemen
             ->andWhere('alert.lastReminderAt <= :reservedBefore')
             ->setParameter('remindable', [FallAlertStatus::Sent->value, FallAlertStatus::PartiallySent->value])
             ->setParameter('reservedBefore', $reservedBefore, Types::DATETIME_IMMUTABLE)
-            ->orderBy('alert.lastReminderAt', 'ASC')
+            ->orderBy('alert.lastReminderAt', SortDirection::Ascending)
             ->setMaxResults($limit)
             ->getQuery()
             ->getArrayResult();

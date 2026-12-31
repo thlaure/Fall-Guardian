@@ -8,7 +8,7 @@ use App\Domain\Healthcheck\Port\HeartbeatRepositoryInterface;
 use App\Domain\Healthcheck\Service\WorkerHeartbeatName;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Messenger\Event\WorkerRunningEvent;
 use Throwable;
 
@@ -17,7 +17,7 @@ use Throwable;
  * dispatches WorkerRunningEvent on every loop iteration, idle or not, so a
  * stale heartbeat means the worker is stuck or gone.
  */
-final class WorkerHeartbeatSubscriber implements EventSubscriberInterface
+final class WorkerHeartbeatSubscriber
 {
     private const int MIN_INTERVAL_SECONDS = 15;
 
@@ -30,11 +30,7 @@ final class WorkerHeartbeatSubscriber implements EventSubscriberInterface
     ) {
     }
 
-    public static function getSubscribedEvents(): array
-    {
-        return [WorkerRunningEvent::class => 'onWorkerRunning'];
-    }
-
+    #[AsEventListener(event: WorkerRunningEvent::class)]
     public function onWorkerRunning(WorkerRunningEvent $event): void
     {
         $now = time();

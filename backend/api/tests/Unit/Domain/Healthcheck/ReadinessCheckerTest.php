@@ -14,6 +14,7 @@ use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use ReflectionMethod;
 use RuntimeException;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Command\Command;
@@ -133,7 +134,10 @@ final class ReadinessCheckerTest extends TestCase
         $subscriber->onWorkerRunning($event);
         $subscriber->onWorkerRunning($event);
 
-        self::assertArrayHasKey(WorkerRunningEvent::class, WorkerHeartbeatSubscriber::getSubscribedEvents());
+        $method = new ReflectionMethod($subscriber, 'onWorkerRunning');
+        $listeners = $method->getAttributes(\Symfony\Component\EventDispatcher\Attribute\AsEventListener::class);
+        self::assertCount(1, $listeners);
+        self::assertSame(WorkerRunningEvent::class, $listeners[0]->newInstance()->event);
     }
 
     private function checker(?DateTimeImmutable $oldestDueAt, ?DateTimeImmutable $lastBeatAt, ?DateTimeImmutable $lastWorkerBeatAt = new DateTimeImmutable('2026-11-21T11:59:50+00:00')): ReadinessChecker
