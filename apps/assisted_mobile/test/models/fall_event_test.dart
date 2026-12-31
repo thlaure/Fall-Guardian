@@ -8,6 +8,7 @@ void main() {
     test('toJson / fromJson round-trip — alertSent with location', () {
       final event = FallEvent(
         id: 'abc',
+        serverAlertId: 'server-id',
         timestamp: timestamp,
         status: FallEventStatus.alertSent,
         latitude: 48.8566,
@@ -17,6 +18,7 @@ void main() {
 
       final restored = FallEvent.fromJson(event.toJson());
       expect(restored.id, event.id);
+      expect(restored.serverAlertId, 'server-id');
       expect(restored.timestamp, event.timestamp);
       expect(restored.status, FallEventStatus.alertSent);
       expect(restored.latitude, 48.8566);

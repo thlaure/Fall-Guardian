@@ -1051,6 +1051,7 @@ void main() {
       final receipt = BackendApiService.fallAlertReceiptFrom(
         response(
           {
+            'id': 'server-id',
             'receivedAt': '2026-04-09T10:00:00.500+00:00',
             'cancelDeadlineAt': '2026-04-09T10:00:30.500+00:00',
           },
@@ -1062,6 +1063,7 @@ void main() {
         roundTrip: const Duration(milliseconds: 400),
       );
 
+      expect(receipt?.alertId, 'server-id');
       expect(receipt?.remainingGrace, const Duration(milliseconds: 29600));
     });
 

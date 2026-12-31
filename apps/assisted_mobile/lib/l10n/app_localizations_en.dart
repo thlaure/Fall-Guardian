@@ -95,7 +95,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Alert submission failed. Contact your caregivers manually now.';
   @override
   String get alertSubmitted =>
-      'Alert sent. Linked caregivers can see and acknowledge it.';
+      'Alert recorded. Delivery to caregivers is unconfirmed.';
   @override
   String get confirmingCancellation => 'Confirming cancellation…';
   @override
@@ -108,8 +108,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Caregivers were NOT notified: this phone is no longer linked to '
       'Fall Guardian. Re-pair it from the home screen.';
   @override
-  String get caregiversBeingNotified =>
-      'Cancellation window closed — caregivers are being notified.';
+  String get caregiversBeingNotified => 'Cancellation window closed.';
 
   // ── History ──────────────────────────────────────────────────────────────
   @override
@@ -125,6 +124,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyEmpty => 'No fall events recorded';
   @override
   String get historyLoadFailed => 'Failed to load fall history.';
+  @override
+  String get refreshStatuses => 'Refresh alert statuses';
+  @override
+  String get statusUnconfirmed => 'Delivery unconfirmed';
+  @override
+  String get statusPartial => 'Sent to some caregivers';
+  @override
+  String get statusHandled => 'Acknowledged by a caregiver';
   @override
   String get statusAlertSent => 'Alert sent to caregivers';
   @override

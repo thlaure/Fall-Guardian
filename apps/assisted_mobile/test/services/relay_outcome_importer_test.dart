@@ -220,6 +220,7 @@ void main() {
         RelayOutcomeImporter.shouldReplace(incoming, existing);
 
     expect(r(FallEventStatus.alertSent, null), isTrue);
+    expect(r(FallEventStatus.alertSent, FallEventStatus.alertSent), isFalse);
     expect(r(FallEventStatus.alertSent, FallEventStatus.alertFailed), isTrue);
     expect(
       r(FallEventStatus.alertSent, FallEventStatus.cancellationPending),
