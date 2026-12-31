@@ -29,7 +29,7 @@ def releaseSigningConfigured = [
 
 android {
     namespace 'com.fallguardian'
-    compileSdk 34
+    compileSdk 37
 
     defaultConfig {
         applicationId "com.fallguardian"
