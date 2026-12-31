@@ -11,6 +11,7 @@ use App\Enum\CaregiverLinkStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use InvalidArgumentException;
+use SortDirection;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -34,9 +35,9 @@ final class DoctrineCaregiverLinkRepository extends ServiceEntityRepository impl
             ->andWhere('link.status = :status')
             ->setParameter('protectedPerson', $protectedDevice->getProtectedPerson())
             ->setParameter('status', CaregiverLinkStatus::Active)
-            ->addOrderBy('missingName', 'ASC')
-            ->addOrderBy('link.updatedAt', 'DESC')
-            ->addOrderBy('link.createdAt', 'DESC')
+            ->addOrderBy('missingName', SortDirection::Ascending)
+            ->addOrderBy('link.updatedAt', SortDirection::Descending)
+            ->addOrderBy('link.createdAt', SortDirection::Descending)
             ->getQuery()
             ->getResult();
 
@@ -113,9 +114,9 @@ final class DoctrineCaregiverLinkRepository extends ServiceEntityRepository impl
             ->andWhere('link.status = :status')
             ->setParameter('device', $caregiverDevice)
             ->setParameter('status', CaregiverLinkStatus::Active)
-            ->addOrderBy('missingName', 'ASC')
-            ->addOrderBy('link.updatedAt', 'DESC')
-            ->addOrderBy('link.createdAt', 'DESC')
+            ->addOrderBy('missingName', SortDirection::Ascending)
+            ->addOrderBy('link.updatedAt', SortDirection::Descending)
+            ->addOrderBy('link.createdAt', SortDirection::Descending)
             ->getQuery()
             ->getResult();
 

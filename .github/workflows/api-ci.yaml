@@ -133,7 +133,7 @@ jobs:
 
       - name: Audit PHP dependencies
         run: |
-          docker compose -f compose.test.yaml exec -T app composer audit || { code=$?; [ "$code" -eq 2 ] || exit "$code"; }
+          docker compose -f compose.test.yaml exec -T app composer audit --abandoned=report
 
       - name: Run CS Fixer
         run: docker compose -f compose.test.yaml exec -T app vendor/bin/php-cs-fixer fix --dry-run --diff

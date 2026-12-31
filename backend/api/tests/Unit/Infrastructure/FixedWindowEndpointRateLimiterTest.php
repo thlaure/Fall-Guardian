@@ -86,8 +86,7 @@ final class FixedWindowEndpointRateLimiterTest extends TestCase
         $request = Request::create('/');
         $request->server->set('REMOTE_ADDR', '203.0.113.10');
 
-        $requestStack = new RequestStack();
-        $requestStack->push($request);
+        $requestStack = new RequestStack([$request]);
 
         return $requestStack;
     }
