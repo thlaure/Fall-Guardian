@@ -11,6 +11,7 @@ ENV PHP_INI_SCAN_DIR=":$PHP_INI_DIR/app.conf.d"
 
 # Upgrade OS packages so security fixes published after the upstream image
 # build (e.g. Debian point releases) are applied.
+# Pin phpredis until its build works without php_phpser_api.h (broken in 6.4.0).
 # hadolint ignore=DL3008
 RUN apt-get update && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends \
@@ -23,7 +24,7 @@ RUN apt-get update && apt-get upgrade -y --no-install-recommends \
     intl \
     opcache \
     pdo_pgsql \
-    redis \
+    redis-6.3.0 \
     sodium \
     zip
 
@@ -57,6 +58,7 @@ ENV APP_ENV=dev \
 
 RUN mv "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini"
 
+# Pin phpredis until its build works without php_phpser_api.h (broken in 6.4.0).
 # hadolint ignore=DL3008
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
