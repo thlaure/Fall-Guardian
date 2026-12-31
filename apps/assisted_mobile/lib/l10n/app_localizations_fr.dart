@@ -111,8 +111,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les aidants n’ont PAS été prévenus : ce téléphone n’est plus associé '
       'à Fall Guardian. Réassociez-le depuis l’écran d’accueil.';
   @override
-  String get caregiversBeingNotified =>
-      'Délai d’annulation écoulé.';
+  String get caregiversBeingNotified => 'Délai d’annulation écoulé.';
 
   // ── History ──────────────────────────────────────────────────────────────
   @override

@@ -159,42 +159,34 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets(
-    'past the deadline the screen shows the deadline has passed and '
-    'never shows negative time',
-    (tester) async {
-      final clock = _Clock(DateTime(2026, 7, 24, 12));
-      final coordinator = _coordinator(clock, _Backend());
-      final timestamp = clock.now().millisecondsSinceEpoch;
-      await coordinator.startAlert(timestamp);
-      await tester.pumpWidget(
-        _app(
-          FallAlertScreen(
-            fallTimestamp: timestamp,
-            alertCoordinator: coordinator,
-          ),
+  testWidgets('past the deadline the screen shows the deadline has passed and '
+      'never shows negative time', (tester) async {
+    final clock = _Clock(DateTime(2026, 7, 24, 12));
+    final coordinator = _coordinator(clock, _Backend());
+    final timestamp = clock.now().millisecondsSinceEpoch;
+    await coordinator.startAlert(timestamp);
+    await tester.pumpWidget(
+      _app(
+        FallAlertScreen(
+          fallTimestamp: timestamp,
+          alertCoordinator: coordinator,
         ),
-      );
-      await tester.pump();
+      ),
+    );
+    await tester.pump();
 
-      // Monotonic clock jumps (e.g. app was suspended) without the deadline
-      // timer having fired yet.
-      clock.advance(const Duration(seconds: 40));
-      await tester.pump(const Duration(milliseconds: 600));
+    // Monotonic clock jumps (e.g. app was suspended) without the deadline
+    // timer having fired yet.
+    clock.advance(const Duration(seconds: 40));
+    await tester.pump(const Duration(milliseconds: 600));
 
-      expect(find.text('0'), findsOneWidget);
-      expect(find.textContaining('-'), findsNothing);
-      expect(
-        find.text(
-          'Cancellation window closed.',
-        ),
-        findsOneWidget,
-      );
+    expect(find.text('0'), findsOneWidget);
+    expect(find.textContaining('-'), findsNothing);
+    expect(find.text('Cancellation window closed.'), findsOneWidget);
 
-      coordinator.dispose();
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
+    coordinator.dispose();
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('rejected device credentials are shown during the countdown', (
     tester,

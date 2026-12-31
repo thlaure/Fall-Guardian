@@ -108,8 +108,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Caregivers were NOT notified: this phone is no longer linked to '
       'Fall Guardian. Re-pair it from the home screen.';
   @override
-  String get caregiversBeingNotified =>
-      'Cancellation window closed.';
+  String get caregiversBeingNotified => 'Cancellation window closed.';
 
   // ── History ──────────────────────────────────────────────────────────────
   @override
