@@ -33,6 +33,7 @@ use Closure;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\NullLogger;
+use SortDirection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
@@ -403,8 +404,8 @@ final class AlertDeliveryHardeningTest extends KernelTestCase
             ->createQueryBuilder('attempt')
             ->andWhere('attempt.fallAlert = :alert')
             ->setParameter('alert', $alertId)
-            ->orderBy('attempt.queuedAt', 'ASC')
-            ->addOrderBy('attempt.id', 'ASC')
+            ->orderBy('attempt.queuedAt', SortDirection::Ascending)
+            ->addOrderBy('attempt.id', SortDirection::Ascending)
             ->getQuery()
             ->getResult();
 
