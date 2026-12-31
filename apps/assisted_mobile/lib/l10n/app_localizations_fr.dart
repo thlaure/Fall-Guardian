@@ -130,6 +130,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get historyLoadFailed =>
       'Impossible de charger l’historique des chutes.';
   @override
+  String get refreshStatuses => 'Actualiser les statuts des alertes';
+  @override
   String get statusUnconfirmed => 'Envoi non confirmé';
   @override
   String get statusPartial => 'Envoi partiel aux aidants';

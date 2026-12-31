@@ -77,6 +77,7 @@ abstract class AppLocalizations {
   String get historyEmpty;
   String get historyLoadFailed;
   String get statusAlertSent;
+  String get refreshStatuses;
   String get statusUnconfirmed;
   String get statusPartial;
   String get statusHandled;

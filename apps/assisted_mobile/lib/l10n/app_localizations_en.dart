@@ -126,6 +126,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get historyLoadFailed => 'Failed to load fall history.';
   @override
+  String get refreshStatuses => 'Refresh alert statuses';
+  @override
   String get statusUnconfirmed => 'Delivery unconfirmed';
   @override
   String get statusPartial => 'Sent to some caregivers';

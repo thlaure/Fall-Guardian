@@ -16,6 +16,7 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
+  late final AppLifecycleListener _lifecycle;
   final _repo = FallEventsRepository();
   final _statuses = <String, Future<String?>>{};
 
@@ -42,7 +43,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refreshStatuses);
     _load();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _refreshStatuses() {
+    setState(_statuses.clear);
   }
 
   Future<void> _load() async {
@@ -95,6 +107,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
       appBar: AppBar(
         title: Text(l10n.historyTitle),
         actions: [
+          if (_events.any((event) => event.serverAlertId != null))
+            IconButton(
+              tooltip: l10n.refreshStatuses,
+              icon: const Icon(Icons.refresh),
+              onPressed: _refreshStatuses,
+            ),
           if (_events.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.delete_sweep),
